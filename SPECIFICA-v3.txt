@@ -1,0 +1,19 @@
+PETSTAR-ART v3
+
+CORE FLOW
+Purchase 5 -> verified payment -> +5 credits -> upload photo -> name -> style ->
+AI generation -> success => -1 credit -> result -> save/share.
+
+ECONOMIC RULE
+Do not add a paid service until its pricing and billing behavior are understood.
+The app must not consume a credit on failed generation.
+
+APPROVED VISUAL REFERENCE
+petstar-art-reference.png is copied unchanged from the approved second image.
+
+NEXT PRODUCTION INTEGRATIONS
+1. Real image generation provider.
+2. Real in-app purchase / payment verification.
+3. User account + secure credit ledger.
+4. Storage for generated images.
+5. Privacy/terms/consent screens.

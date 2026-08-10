@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#071321">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/petstar-icon.svg">
+<title>Petstar-Art</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#020811;color:#fff;font-family:Inter,system-ui,sans-serif}
+.app{max-width:440px;margin:auto;min-height:100vh;padding:18px;background:radial-gradient(circle at 50% -10%,#214e80,#0b1d33 42%,#071321 80%)}
+.logo{font-weight:900;font-size:28px}.logo span{color:#ffd45a}
+.top{display:flex;justify-content:space-between;align-items:center}.credits{background:#ffffff12;border:1px solid #ffffff20;padding:8px 11px;border-radius:99px;font-size:12px}.credits b{color:#ffd45a}
+.hero{padding:36px 2px 18px}.hero h1{font-size:35px;line-height:1;margin:0 0 12px}.hero p{color:#bdcadd;line-height:1.5}
+.card{margin:13px 0;padding:17px;border-radius:22px;background:#ffffff0d;border:1px solid #ffffff20;box-shadow:0 15px 45px #0003}
+.price{font-size:30px;font-weight:900}.muted{color:#b8c6d8;font-size:13px}.row{display:flex;justify-content:space-between;gap:12px;align-items:center}
+button{width:100%;padding:15px;margin-top:11px;border:0;border-radius:15px;background:#ffd45a;color:#161b20;font-weight:900;font-size:15px}
+button.secondary{background:#ffffff12;color:#fff;border:1px solid #ffffff22}
+label{font-size:13px;color:#c5d0df}input[type=text]{width:100%;padding:14px;margin-top:8px;background:#06101b;color:#fff;border:1px solid #ffffff22;border-radius:13px;font-size:16px}
+.upload{display:block;margin-top:8px;padding:28px 12px;text-align:center;border:2px dashed #ffffff30;border-radius:17px;color:#b8c6d8;cursor:pointer}
+#preview{display:none;width:100%;max-height:280px;object-fit:cover;border-radius:16px;margin-top:12px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:10px}.style{padding:13px;border:1px solid #ffffff20;border-radius:14px;background:#ffffff08;cursor:pointer}.style.active{border-color:#ffd45a;background:#ffd45a12}.style small{color:#aebdd0}
+.status{text-align:center;min-height:20px;margin-top:9px;color:#b8c6d8;font-size:13px}
+.result{display:none}.result img{width:100%;border-radius:17px}.success{color:#9ee6b1}.notice{font-size:12px;line-height:1.5;color:#9fb0c5}
+.footer{text-align:center;color:#708096;font-size:11px;padding:18px 0 30px}
+</style>
+</head>
+<body>
+<main class="app">
+  <div class="top">
+    <div class="logo">Petstar<span>-Art</span> 🐾</div>
+    <div class="credits">Crediti: <b id="credits">0</b></div>
+  </div>
+
+  <section class="hero">
+    <h1>Il tuo animale. Una nuova leggenda.</h1>
+    <p>Trasforma la foto del tuo amico in un ritratto realistico: astronauta, reale, supereroe e molto altro.</p>
+  </section>
+
+  <section class="card">
+    <div class="row"><div><div class="price">€4,99</div><div class="muted">5 trasformazioni</div></div><div>🐾</div></div>
+    <button id="buy">Acquista 5 trasformazioni</button>
+    <button id="demoBuy" class="secondary" style="display:none">Test: aggiungi 5 crediti</button>
+    <div class="status" id="buyStatus"></div>
+  </section>
+
+  <section class="card">
+    <h3>1. Il nome del tuo amico</h3>
+    <label for="name">Nome</label>
+    <input id="name" type="text" maxlength="30" placeholder="Es. Luna">
+  </section>
+
+  <section class="card">
+    <h3>2. La sua foto</h3>
+    <label class="upload">
+      <input id="file" type="file" accept="image/*" hidden>
+      📸 Scegli una foto
+    </label>
+    <img id="preview" alt="Anteprima della foto">
+  </section>
+
+  <section class="card">
+    <h3>3. Scegli lo stile</h3>
+    <div class="grid" id="styles">
+      <div class="style active" data-style="Astronauta">🚀 <b>Astronauta</b><br><small>Fotografico</small></div>
+      <div class="style" data-style="Principe/Principessa">👑 <b>Reale</b><br><small>Elegante</small></div>
+      <div class="style" data-style="Supereroe">🦸 <b>Supereroe</b><br><small>Cinematografico</small></div>
+      <div class="style" data-style="Mago/Maga">🧙 <b>Mago</b><br><small>Fantasy</small></div>
+      <div class="style" data-style="Re/Regina">👑 <b>Re/Regina</b><br><small>Regale</small></div>
+      <div class="style" data-style="Cavaliere">⚔️ <b>Cavaliere</b><br><small>Avventura</small></div>
+    </div>
+    <button id="generate">✨ Trasforma la foto</button>
+    <div class="status" id="status"></div>
+  </section>
+
+  <section class="card result" id="result">
+    <h3>Risultato pronto 🎉</h3>
+    <p class="success"><b id="resultName"></b> · <span id="resultStyle"></span></p>
+    <div id="resultImage"></div>
+    <p class="notice">Immagine generata da IA. Il credito viene consumato solo se la generazione riesce.</p>
+    <button class="secondary" id="save">Salva</button>
+    <button class="secondary" id="share">Condividi</button>
+  </section>
+
+  <section class="card">
+    <h3>🔒 Regola dei crediti</h3>
+    <p class="notice">Un credito viene consumato soltanto quando la richiesta di trasformazione viene considerata riuscita. Gli acquisti reali saranno collegati separatamente e confermati prima di assegnare i 5 crediti.</p>
+  </section>
+
+  <div class="footer">Petstar-Art · MVP v5 · IA e pagamento configurabili</div>
+</main>
+
+<script>let credits=0, style="Astronauta", objectUrl=null;
+const $=id=>document.getElementById(id);
+const userId = localStorage.getItem("petstarUserId") || crypto.randomUUID();
+localStorage.setItem("petstarUserId", userId);
+const apiHeaders = {"X-User-Id": userId};
+
+async function refreshCredits(){
+  const r=await fetch("/api/me/credits",{headers:apiHeaders});
+  const d=await r.json(); credits=d.credits||0; $("credits").textContent=credits;
+}
+init();refreshCredits();
+
+$("buy").onclick=async()=>{
+  $("buyStatus").textContent="Apertura pagamento…";
+  try{
+    const r=await fetch("/api/purchase/checkout",{method:"POST",headers:{...apiHeaders,"Content-Type":"application/json"},body:"{}"});
+    const d=await r.json();
+    if(!r.ok) throw new Error(d.error||"Pagamento non disponibile");
+    location.href=d.url;
+  }catch(e){$("buyStatus").textContent=e.message;}
+};
+
+$("demoBuy").onclick=async()=>{
+  const r=await fetch("/api/purchase/demo",{method:"POST",headers:apiHeaders});
+  const d=await r.json(); credits=d.credits; $("credits").textContent=credits; $("buyStatus").textContent="5 crediti aggiunti in modalità test.";
+};
+
+$("file").onchange=e=>{
+  const f=e.target.files[0]; if(!f)return;
+  if(objectUrl)URL.revokeObjectURL(objectUrl);
+  objectUrl=URL.createObjectURL(f);
+  $("preview").src=objectUrl;$("preview").style.display="block";
+};
+
+document.querySelectorAll(".style").forEach(x=>x.onclick=()=>{
+  document.querySelectorAll(".style").forEach(y=>y.classList.remove("active"));
+  x.classList.add("active");style=x.dataset.style;
+});
+
+$("generate").onclick=async()=>{
+  if(!$("file").files[0]){$("status").textContent="Scegli prima una foto.";return}
+  if(credits<1){$("status").textContent="Nessun credito disponibile. Acquista il pacchetto da €4,99.";return}
+  $("status").textContent="Elaborazione IA…";
+  const fd=new FormData();fd.append("photo",$("file").files[0]);fd.append("petName",$("name").value.trim());fd.append("style",style);
+  try{
+    const r=await fetch("/api/transform",{method:"POST",headers:apiHeaders,body:fd});
+    const d=await r.json();
+    if(!r.ok)throw new Error(d.error||"Errore");
+    credits=d.credits;$('credits').textContent=credits;$('status').textContent="";
+    const name=$("name").value.trim()||"Il tuo amico";
+    $("resultName").textContent=name;$("resultStyle").textContent=style;
+    $("resultImage").innerHTML='<img src="'+d.imageUrl+'" alt="Risultato Petstar">';
+    $("result").style.display="block";$("result").scrollIntoView({behavior:"smooth"});
+  }catch(e){$("status").textContent=e.message||"Generazione fallita.";await refreshCredits();}
+};
+
+$("save").onclick=()=>{
+  const img=$("resultImage").querySelector("img"); if(!img)return;
+  const a=document.createElement("a");a.href=img.src;a.download="petstar.png";a.click();
+};
+$("share").onclick=async()=>{
+  const img=$("resultImage").querySelector("img");
+  if(navigator.share) { try{ await navigator.share({title:"Petstar",text:"Guarda il mio Petstar!",url:location.href}); }catch{} }
+  else if(img){ await navigator.clipboard?.writeText(location.href); alert("Link copiato."); }
+};
+if("serviceWorker" in navigator) navigator.serviceWorker.register("/service-worker.js").catch(()=>{});
+</script>
+</body>
+</html>

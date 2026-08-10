@@ -1,0 +1,9 @@
+{
+  "name": "Petstar",
+  "short_name": "Petstar",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#020811",
+  "theme_color": "#071321",
+  "description": "Trasforma le foto del tuo animale con Petstar."
+}

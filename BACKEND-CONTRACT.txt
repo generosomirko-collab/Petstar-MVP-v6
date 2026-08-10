@@ -1,0 +1,26 @@
+PETSTAR v6 — production flow
+
+PURCHASE
+Client -> POST /api/purchase/checkout
+Stripe Checkout -> payment
+Stripe -> POST /api/stripe/webhook
+Server verifies Stripe-Signature
+If checkout.session.completed is paid and metadata is valid:
+  add exactly 5 credits
+  mark event processed (idempotent)
+
+TRANSFORM
+Client -> POST /api/transform (photo, petName, style)
+Server requires >=1 credit
+Reserve 1 credit and persist
+Call image generation provider
+Success -> keep reservation and return image
+Failure -> release reservation and persist
+
+SECURITY
+- Never put OPENAI_API_KEY or STRIPE_SECRET_KEY in the frontend.
+- Never trust client-side payment success.
+- Verify Stripe webhook signatures.
+- Use HTTPS in production.
+- Replace demo-user/local ID with real authentication.
+- Use private image storage and expiring URLs for production.
